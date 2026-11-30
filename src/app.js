@@ -29,6 +29,32 @@ if (process.env.NODE_ENV === "production") {
 
 app.disable("x-powered-by");
 
+// ==========================================
+// DOMAIN REDIRECT
+// ==========================================
+// Redirect the old register subdomain to the main
+// domain, keeping the path and query string.
+// Only page navigations are redirected; /api and
+// /health are left alone so existing clients, the
+// platform health check and form POSTs keep working.
+
+const OLD_HOST = "register.technexsvpcet.com";
+const NEW_ORIGIN = "https://technexsvpcet.com";
+
+app.use((req, res, next) => {
+  const host = String(req.hostname || "").toLowerCase();
+
+  if (
+    host === OLD_HOST &&
+    (req.method === "GET" || req.method === "HEAD") &&
+    !/^\/(api|health)(\/|$)/i.test(req.path)
+  ) {
+    return res.redirect(301, NEW_ORIGIN + req.originalUrl);
+  }
+
+  next();
+});
+
 app.use(
   helmet({
     contentSecurityPolicy: false,
